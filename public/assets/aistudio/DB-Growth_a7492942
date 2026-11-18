@@ -1,0 +1,139 @@
+﻿DATABOOK STRATEGY & MOCK UP TO HELP GROW REVENUE & CUSTOMER BASE
+
+
+Questions:
+* Where do we grow? 
+        Customer
+   * Expansion of wallet
+   * New Customers 
+        Innovation / Dazzle
+* Adjacent Offerings 
+* New Products
+        Partnerships
+* Footprint expansion
+* Hubspot, SFDC, Snowflake
+
+
+Mission: To help our customers achieve their greatest potential
+
+
+Goals: 
+1. Customer revenue growth with and without our recommendation
+2. Leading indicators: Customer plans generated 
+
+
+Market Trends: 
+
+
+Fragmentation: 
+1. Overcrowded GTM space with fragmented solutions
+2. Massive players are trying to do fragmented pieces of the process themselves by acquiring companies or building custom code on top of the CRM data. 
+3. Every company is trying to become an AI company or Agentic company and do things themselves even if inefficient or not capable. 
+
+
+FDE Economy: 
+4. FDEs are offered for building out custom solutions in both large companies and startups. 
+5. Startups are offering free consulting to prove their reasoning engine’s potential to customers.
+
+
+Model are sophisticated 
+6. The Models are getting better and the SaaS companies should become model-agnostic and focus on chunking and parsing their data to find the best knowledge relationships for a moat. 
+7. Open weights or Closed 
+
+
+** AI generated 
+  
+
+  
+
+  
+
+
+
+
+
+Stakeholders in this product ecosytem: 
+
+
+1. Sales Ops Persona: Ops and Territory Planning → Prospecting → Targeting → Training by Ops 
+
+
+2. Marketing: Content generation → XDRs (outbound and inbound), Events planning and lead generation 
+
+
+3. Sales Person / Account Executive: Target Accounts → Pitch (Next best action)→ Reconnect → Quote → Close
+
+
+4. Customer Success: Onboard → Customer support → Feedback 
+
+
+5. Consulting Partners who can develop solutions on the platform with use case packs / Coaches
+
+
+6. 3rd party LLM app platform partners
+
+
+7. Executives CEO / CPO / CRO stakeholder: In-person meetings, Checkins, Status updates, Sources: Email, CRM, In-person meeting notes, Call notes ---> Follow up
+
+
+Pain points: 
+
+
+Ease of use: Saved time and improves their progress to the goals 
+1. For the customers, they require more than a point solution as they do not want to keep testing which combination works best for them.
+2. It needs to simplify their life with a single entry point input and the actionable bite sized output
+
+
+Cost & Workflow Transparency
+3. Cost optimized solution because the Cost < Revenue for the customer eventually.
+4. C-suite leaders want to check in on the interventions they provided as it seems like a black box.
+5. Enforce strict qualification frameworks (like MEDDPICC) and push reps to disqualify bad-fit prospects early so time is spent only on winnable deals.
+
+
+. Platform Reliability & Security
+6. The data and information used in the recommendations needs to be reliable and grounded in truth. 
+7. The best model should be chosen 
+8. Security and Safety are part of the solution and not an afterthought
+
+
+Solutions: 
+
+
+FTU: Ease of Use 
+1. Name, Territory, plan pre-loaded Accounts 
+   1. Display Priority (size of circle or score displayed) and Relationship matrix graph of Account x Decision making users relationship
+   2. Input Account: Display Priority and relationship of use cases to the account 
+   3. Relationship graph of people and influences with MEDPICC overlay action plan for interaction
+   4. Self-attention relationship between your accounts (that Databook can identify) Extra module unpacking (Differentiation and expansion through revenue share) → Making the pie bigger 
+2. MEDPICC / SPICED sequencing or connect to a partner app like SFDC to show this overlay and ruthlessly prioritize with propensity to purchase
+3. Evaluate instantly if a data signal adds value and quality check the notes. Auto enhance and get HITL approval from the sales user. 
+
+
+Platform for Partners:
+1. Model to generate the Knowledge Embeddings for various combinations
+* By sales rep: Account X Use cases 
+* By sales rep: Account1  x Rest of Accounts use case possibility (expansion of your customer revenue) Enter Name & get output Account relation ship graph (Self-attention where each account can benefit from the other with you as the bridge)
+2. Platform MCP availability for coach templates
+3. Partner with other startups to fill gaps for creating the e2e enterprise architected platform for every function.
+Executive Agent:
+1. C-level folks check in to close the deal follow up with action items and updates so the last mile to close the deal is not dropped. 
+   1. Executives CEO / CPO / CRO stakeholder: In-person meetings, Checkins, Status updates, Sources: Email, CRM, In-person meeting notes, Call notes ---> Follow up  
+
+
+Possible User experience with ease of use and impact  (Dazzle Wow factor)
+
+
+1. The user logins and selects the territory to see the assigned accounts. On click of a button you can view the view the graphs of various accounts and people who are decision makers or users in a knowledge graph with a summary.
+2. Account you click on in the graph and see its use cases with the MEDPICC strategy overlay on it (Where is each use case in the strategy)
+3. For each account you can run What if strategy and a button to maximize revenue (Dazzle here with different paths like a map of use cases or action routes) and it creates a list of to dos for the week with maximization (plan for a quarter)
+   1. On this page is all your To dos for the day (list really good followup). Toggle to week
+4. On a tab above is 2-degree impact where you show the relationship of your accounts to each other and a positioning on how they can sell to each other with a knowledge graph. For example → Docusign and Meta are your customers, and maybe they can benefit from an enterprise deal for each other with some use cases propensity
+5. In another tab, show the executive reporting with key accounts that had executive check in and the next steps to be taken by agents with HITL. 
+6. Admin tab to show the token spend by each sales person, model choices and pooling options. 
+
+
+
+
+
+
+https://help.databook.com/en/articles/4710712-what-are-value-driver-trees is broken
