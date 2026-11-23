@@ -2,6 +2,7 @@ import {
   Account,
   ExecutiveCheckIn,
   ModelRoutingOption,
+  OrgMandateItem,
   RepSpendRecord,
   SignalNote,
   Territory,
@@ -868,3 +869,76 @@ export const MODEL_ROUTING_OPTIONS: ModelRoutingOption[] = [
     embeddingGroundingScore: 95,
   },
 ];
+
+export const ASCEND_BENCHMARKS_BY_TERRITORY: Record<
+  string,
+  {
+    teamName: string;
+    teamCommittedBaseArrK: number;
+    teamGoalArrK: number;
+    companyCommittedArrK: number;
+    companyGoalArrK: number;
+    daysLeftInQuarter: number;
+  }
+> = {
+  'terr-west': {
+    teamName: 'NA Enterprise West Pod',
+    teamCommittedBaseArrK: 6220,
+    teamGoalArrK: 11400,
+    companyCommittedArrK: 31080,
+    companyGoalArrK: 42000,
+    daysLeftInQuarter: 24,
+  },
+  'terr-emea': {
+    teamName: 'EMEA Strategic Cloud Pod',
+    teamCommittedBaseArrK: 4180,
+    teamGoalArrK: 7600,
+    companyCommittedArrK: 31080,
+    companyGoalArrK: 42000,
+    daysLeftInQuarter: 24,
+  },
+};
+
+export const INITIAL_ORG_MANDATES: OrgMandateItem[] = [
+  {
+    id: 'start-in-ascend',
+    title: 'Start in Ascend',
+    ruleSummary: 'Standups and 1:1s open on the live ARR & gap view — no QBR or pipeline slide decks.',
+    cadence: 'Daily 8:45 AM Standup',
+    owner: 'VP Sales & RVP',
+    compliancePct: 94,
+    enforced: true,
+    proofMetric: '17/18 morning standups launched from DB_ASCEND',
+  },
+  {
+    id: 'one-scoreboard',
+    title: 'One Scoreboard',
+    ruleSummary: 'My ARR, Team ARR, and Company ARR read from the same SFDC + Databook truth.',
+    cadence: 'Continuous Live Sync',
+    owner: 'RevOps & CRO',
+    compliancePct: 98,
+    enforced: true,
+    proofMetric: 'Zero shadow spreadsheets in forecast rollups',
+  },
+  {
+    id: 'commit-in-tool',
+    title: 'Commit in the Tool',
+    ruleSummary: 'Chosen What-If revenue optimization paths become the official record for forecast reviews.',
+    cadence: 'Weekly Forecast Call',
+    owner: 'Enterprise AEs',
+    compliancePct: 86,
+    enforced: true,
+    proofMetric: 'Strategy paths locked inside account plan',
+  },
+  {
+    id: 'coach-to-queue',
+    title: 'Coach to the Queue',
+    ruleSummary: 'Managers review high-ARR next-best actions closed, not vanity calls or emails logged.',
+    cadence: 'Bi-Weekly 1:1s',
+    owner: 'Frontline Managers',
+    compliancePct: 82,
+    enforced: true,
+    proofMetric: 'Reviews ranked by $K gap-closure impact',
+  },
+];
+

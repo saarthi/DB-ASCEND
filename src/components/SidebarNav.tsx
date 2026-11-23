@@ -1,5 +1,7 @@
 import React from 'react';
 import {
+  Bot,
+  Target,
   Network,
   GitFork,
   Briefcase,
@@ -35,9 +37,15 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
     count?: number;
   }> = [
     {
+      id: 'ascend',
+      label: 'DB_ASCEND',
+      shortDesc: 'Goal & gap overview',
+      icon: Target,
+    },
+    {
       id: 'command',
-      label: 'Territory Graph',
-      shortDesc: 'Accounts & MEDDPICC',
+      label: 'Revenue & Accounts',
+      shortDesc: 'Optimization paths & graph',
       icon: Network,
       count: pendingTodosCount > 0 ? pendingTodosCount : undefined,
     },
@@ -54,6 +62,12 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
       shortDesc: 'C-Suite HITL follow-ups',
       icon: Briefcase,
       count: pendingExecHitlCount > 0 ? pendingExecHitlCount : undefined,
+    },
+    {
+      id: 'adoption',
+      label: 'Agents & Mandates',
+      shortDesc: 'Tech loop, Slack & org habits',
+      icon: Bot,
     },
     {
       id: 'admin',

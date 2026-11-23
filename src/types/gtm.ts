@@ -1,4 +1,4 @@
-export type WorkspaceTab = 'command' | 'two-degree' | 'executive' | 'admin';
+export type WorkspaceTab = 'ascend' | 'command' | 'two-degree' | 'executive' | 'adoption' | 'admin';
 
 export type SignalStrength = 'Strong' | 'Average' | 'Weak';
 export type SentimentLevel = 'Bullish' | 'Neutral' | 'Cautious';
@@ -172,3 +172,75 @@ export interface ModelRoutingOption {
   avgLatencySec: number;
   embeddingGroundingScore: number; // 0-100
 }
+
+export interface AscendGoalBar {
+  id: 'my' | 'team' | 'company';
+  label: string;
+  sublabel: string;
+  committedArrK: number;
+  aiPathArrK: number;
+  goalArrK: number;
+  attainmentPct: number;
+  withPathAttainmentPct: number;
+  gapArrK: number;
+}
+
+export interface AscendTrajectoryPoint {
+  weekLabel: string;
+  myPct: number;
+  teamPct: number;
+  companyPct: number;
+}
+
+export interface AscendGoalSummary {
+  levels: AscendGoalBar[];
+  trajectory: AscendTrajectoryPoint[];
+  gapNarrative: string;
+  daysLeftInQuarter: number;
+  gapCoveragePctByTopTwo: number;
+}
+
+export type AscendAgentId = 'goal' | 'signal' | 'strategy' | 'execution';
+
+export interface AscendAgentItem {
+  id: AscendAgentId;
+  name: string;
+  roleTitle: string;
+  triggerCadence: string;
+  description: string;
+  lastRunLabel: string;
+  status: 'Active' | 'Action Ready' | 'Completed';
+  liveFinding: string;
+  targetTab: WorkspaceTab;
+  targetActionLabel: string;
+}
+
+export type OrgMandateId =
+  | 'start-in-ascend'
+  | 'one-scoreboard'
+  | 'commit-in-tool'
+  | 'coach-to-queue';
+
+export interface OrgMandateItem {
+  id: OrgMandateId;
+  title: string;
+  ruleSummary: string;
+  cadence: string;
+  owner: string;
+  compliancePct: number;
+  enforced: boolean;
+  proofMetric: string;
+}
+
+export interface SlackDigestPayload {
+  channel: string;
+  scheduledTimeLabel: string;
+  headline: string;
+  arrSummaryLines: Array<{ label: string; value: string }>;
+  topActionTitle: string;
+  topActionAccount: string;
+  topActionImpactK: number;
+  gapToGoalK: number;
+  mandateReminder: string;
+}
+

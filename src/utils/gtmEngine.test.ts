@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildAscendAgents,
+  buildMorningSlackDigest,
   buildPersonalizedExecCrm,
+  computeAscendGoalProgress,
   computeMeddpiccHealth,
+  computeOrgHabitScore,
   computePortfolioImpact,
   computeRepSpendMetrics,
   computeTwoDegreeBridges,
@@ -13,11 +17,16 @@ import {
   simulateRevenueMaximization,
 } from './gtmEngine';
 import {
+  ASCEND_BENCHMARKS_BY_TERRITORY,
   DISCOVERED_EXEC_EMAIL_CHECKINS,
   INITIAL_ACCOUNTS,
   INITIAL_BRIDGES,
   INITIAL_EXEC_CHECKINS,
+  INITIAL_ORG_MANDATES,
   INITIAL_REP_SPEND,
+  INITIAL_SIGNAL_NOTES,
+  INITIAL_TODOS,
+  TERRITORIES,
 } from '../data/seedData';
 
 test('computeMeddpiccHealth flags Alphabet for early disqualification and keeps Docusign healthy', () => {
@@ -122,3 +131,80 @@ test('buildPersonalizedExecCrm prioritizes Silent Gaps and filters by Exec Perso
   );
   assert.equal(afterScanCeo.silentGapCount, 2);
 });
+
+test('computeAscendGoalProgress calculates My vs Team vs Company ARR gaps and updates on Todo completion', () => {
+  const westTerritory = TERRITORIES[0];
+  const westAccounts = INITIAL_ACCOUNTS.filter((a) => a.territoryId === 'terr-west');
+  const benchmark = ASCEND_BENCHMARKS_BY_TERRITORY['terr-west'];
+
+  const initialGoals = computeAscendGoalProgress(
+    'Aarthi',
+    westTerritory,
+    westAccounts,
+    INITIAL_TODOS,
+    benchmark
+  );
+
+  assert.equal(initialGoals.levels.length, 3);
+  assert.equal(initialGoals.levels[0].id, 'my');
+  assert.equal(initialGoals.levels[1].id, 'team');
+  assert.equal(initialGoals.levels[2].id, 'company');
+  assert.equal(initialGoals.trajectory.length, 8);
+  assert.equal(initialGoals.trajectory[7].myPct, initialGoals.levels[0].attainmentPct);
+  assert.equal(initialGoals.trajectory[7].teamPct, initialGoals.levels[1].attainmentPct);
+  assert.equal(initialGoals.trajectory[7].companyPct, initialGoals.levels[2].attainmentPct);
+  assert.ok(initialGoals.levels[0].gapArrK > 0);
+  assert.ok(initialGoals.levels[0].withPathAttainmentPct > initialGoals.levels[0].attainmentPct);
+
+  const completedFirst = INITIAL_TODOS.map((t, idx) =>
+    idx === 0 ? { ...t, completed: true } : t
+  );
+  const updatedGoals = computeAscendGoalProgress(
+    'Aarthi',
+    westTerritory,
+    westAccounts,
+    completedFirst,
+    benchmark
+  );
+  assert.ok(updatedGoals.levels[0].committedArrK > initialGoals.levels[0].committedArrK);
+  assert.ok(updatedGoals.levels[0].gapArrK < initialGoals.levels[0].gapArrK);
+});
+
+test('buildAscendAgents, buildMorningSlackDigest, and computeOrgHabitScore wire agents and mandates coherently', () => {
+  const westTerritory = TERRITORIES[0];
+  const westAccounts = INITIAL_ACCOUNTS.filter((a) => a.territoryId === 'terr-west');
+  const goals = computeAscendGoalProgress(
+    'Aarthi',
+    westTerritory,
+    westAccounts,
+    INITIAL_TODOS,
+    ASCEND_BENCHMARKS_BY_TERRITORY['terr-west']
+  );
+
+  const agents = buildAscendAgents(
+    goals,
+    westAccounts,
+    INITIAL_SIGNAL_NOTES,
+    INITIAL_TODOS,
+    INITIAL_EXEC_CHECKINS,
+    '7:15 AM'
+  );
+  assert.equal(agents.length, 4);
+  assert.deepEqual(
+    agents.map((a) => a.id),
+    ['goal', 'signal', 'strategy', 'execution']
+  );
+
+  const slack = buildMorningSlackDigest('Aarthi', goals, INITIAL_TODOS, INITIAL_ORG_MANDATES);
+  assert.equal(slack.channel, '#gtm-ascend-daily');
+  assert.equal(slack.arrSummaryLines.length, 3);
+  assert.ok(slack.topActionImpactK > 0);
+
+  const fullScore = computeOrgHabitScore(agents, INITIAL_ORG_MANDATES, INITIAL_TODOS, 0);
+  const reducedMandates = INITIAL_ORG_MANDATES.map((m, i) =>
+    i === 0 ? { ...m, enforced: false } : m
+  );
+  const reducedScore = computeOrgHabitScore(agents, reducedMandates, INITIAL_TODOS, 0);
+  assert.ok(fullScore.mandateComplianceAvg > reducedScore.mandateComplianceAvg);
+});
+

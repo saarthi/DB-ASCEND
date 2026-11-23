@@ -1,10 +1,17 @@
 import {
   Account,
+  AscendAgentItem,
+  AscendGoalBar,
+  AscendGoalSummary,
+  AscendTrajectoryPoint,
   ExecutiveCheckIn,
   MeddpiccKey,
   MaximizeRevenueResult,
+  OrgMandateItem,
   RepSpendRecord,
   SignalNote,
+  SlackDigestPayload,
+  Territory,
   TodoItem,
   TwoDegreeBridge,
   WhatIfLever,
@@ -478,3 +485,325 @@ export function scanExecEmailForSilentLoops(
   const existingIds = new Set(existing.map((e) => e.id));
   return discoveredPool.filter((candidate) => !existingIds.has(candidate.id));
 }
+
+export function computeAscendGoalProgress(
+  repName: string,
+  territory: Territory,
+  territoryAccounts: Account[],
+  todos: TodoItem[],
+  benchmark: {
+    teamName: string;
+    teamCommittedBaseArrK: number;
+    teamGoalArrK: number;
+    companyCommittedArrK: number;
+    companyGoalArrK: number;
+    daysLeftInQuarter: number;
+  }
+): AscendGoalSummary {
+  const completedTodoArrBonus = Math.round(
+    todos
+      .filter((t) => t.completed)
+      .reduce((sum, t) => sum + t.impactArr * 0.25, 0)
+  );
+
+  const myBaselineArrK = territoryAccounts.reduce((s, a) => s + a.baselineArr, 0);
+  const myCommittedArrK = Math.min(
+    territory.quarterlyQuotaArr,
+    myBaselineArrK + completedTodoArrBonus
+  );
+  const myProjectedTotalK = territoryAccounts.reduce((s, a) => s + a.projectedArr, 0);
+  const myAiPathArrK = Math.max(0, myProjectedTotalK - myBaselineArrK);
+  const myGapK = Math.max(0, territory.quarterlyQuotaArr - myCommittedArrK);
+
+  const teamCommittedArrK = Math.min(
+    benchmark.teamGoalArrK,
+    benchmark.teamCommittedBaseArrK + myCommittedArrK
+  );
+  const teamAiPathArrK = myAiPathArrK + 1480;
+  const teamGapK = Math.max(0, benchmark.teamGoalArrK - teamCommittedArrK);
+
+  const companyCommittedArrK = Math.min(
+    benchmark.companyGoalArrK,
+    benchmark.companyCommittedArrK + completedTodoArrBonus
+  );
+  const companyAiPathArrK = myAiPathArrK + 4850;
+  const companyGapK = Math.max(0, benchmark.companyGoalArrK - companyCommittedArrK);
+
+  const buildBar = (
+    id: AscendGoalBar['id'],
+    label: string,
+    sublabel: string,
+    committedArrK: number,
+    aiPathArrK: number,
+    goalArrK: number,
+    gapArrK: number
+  ): AscendGoalBar => {
+    const attainmentPct =
+      goalArrK > 0 ? Math.min(100, Math.round((committedArrK / goalArrK) * 100)) : 0;
+    const withPathAttainmentPct =
+      goalArrK > 0
+        ? Math.min(100, Math.round(((committedArrK + aiPathArrK) / goalArrK) * 100))
+        : 0;
+    return {
+      id,
+      label,
+      sublabel,
+      committedArrK,
+      aiPathArrK,
+      goalArrK,
+      attainmentPct,
+      withPathAttainmentPct,
+      gapArrK,
+    };
+  };
+
+  const levels: AscendGoalBar[] = [
+    buildBar(
+      'my',
+      'My ARR',
+      `${repName} · ${territory.name}`,
+      myCommittedArrK,
+      myAiPathArrK,
+      territory.quarterlyQuotaArr,
+      myGapK
+    ),
+    buildBar(
+      'team',
+      'Team ARR',
+      benchmark.teamName,
+      teamCommittedArrK,
+      teamAiPathArrK,
+      benchmark.teamGoalArrK,
+      teamGapK
+    ),
+    buildBar(
+      'company',
+      'Company ARR',
+      'Databook Global GTM',
+      companyCommittedArrK,
+      companyAiPathArrK,
+      benchmark.companyGoalArrK,
+      companyGapK
+    ),
+  ];
+
+  const topTwoUpside = [...territoryAccounts]
+    .sort((a, b) => (b.projectedArr - b.baselineArr) - (a.projectedArr - a.baselineArr))
+    .slice(0, 2);
+  const topTwoUpsideSum = topTwoUpside.reduce(
+    (sum, a) => sum + Math.max(0, a.projectedArr - a.baselineArr),
+    0
+  );
+  const gapCoveragePctByTopTwo =
+    myGapK > 0 ? Math.min(100, Math.round((topTwoUpsideSum / myGapK) * 100)) : 100;
+
+  const topNames = topTwoUpside.map((a) => a.name).join(' and ');
+  const gapNarrative =
+    myGapK === 0
+      ? `${repName} has reached 100% of quarterly quota; recommended deal expansion paths add +$${myAiPathArrK.toLocaleString()}K upside.`
+      : `Advancing ${topNames} (+$${topTwoUpsideSum.toLocaleString()}K expansion upside) closes ${gapCoveragePctByTopTwo}% of ${repName}'s $${myGapK.toLocaleString()}K gap.`;
+
+  const rampWeights = [0.14, 0.25, 0.37, 0.51, 0.64, 0.78, 0.9, 1.0];
+  const weekLabels = ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4', 'Wk 5', 'Wk 6', 'Wk 7', 'Today'];
+  const myEnd = levels[0].attainmentPct;
+  const teamEnd = levels[1].attainmentPct;
+  const companyEnd = levels[2].attainmentPct;
+
+  const trajectory: AscendTrajectoryPoint[] = weekLabels.map((weekLabel, idx) => {
+    const w = rampWeights[idx];
+    // Slightly distinct realistic quarterly ramp profiles before converging on live Today %
+    const myOffset = idx === 7 ? 0 : idx >= 4 ? -2 : -3;
+    const teamOffset = idx === 7 ? 0 : idx === 3 ? 2 : 0;
+    return {
+      weekLabel,
+      myPct: idx === 7 ? myEnd : Math.max(4, Math.min(99, Math.round(myEnd * w + myOffset))),
+      teamPct: idx === 7 ? teamEnd : Math.max(5, Math.min(99, Math.round(teamEnd * w + teamOffset))),
+      companyPct: idx === 7 ? companyEnd : Math.max(6, Math.min(99, Math.round(companyEnd * w + 1))),
+    };
+  });
+
+  return {
+    levels,
+    trajectory,
+    gapNarrative,
+    daysLeftInQuarter: benchmark.daysLeftInQuarter,
+    gapCoveragePctByTopTwo,
+  };
+}
+
+export function buildAscendAgents(
+  goals: AscendGoalSummary,
+  territoryAccounts: Account[],
+  signalNotes: SignalNote[],
+  todos: TodoItem[],
+  execCheckIns: ExecutiveCheckIn[],
+  lastAgentRunLabel: string
+): AscendAgentItem[] {
+  const myGoal = goals.levels[0];
+  const topAccount = rankAccountsByPriority(territoryAccounts)[0];
+  const disqualifyCount = territoryAccounts.filter(
+    (a) => computeMeddpiccHealth(a).disqualifyRecommended && a.status !== 'Nurturing'
+  ).length;
+  const pendingSignalsCount = signalNotes.filter(
+    (s) => s.approvalStatus === 'Pending HITL'
+  ).length;
+  const pendingTodayCount = todos.filter(
+    (t) => t.horizon === 'Today' && !t.completed
+  ).length;
+  const silentExecCount = execCheckIns.filter(
+    (c) => c.crmLoopStatus === 'Silent Gap'
+  ).length;
+
+  const topSim = topAccount
+    ? simulateRevenueMaximization(topAccount, 'Multi-Year Use Case Stack')
+    : null;
+
+  return [
+    {
+      id: 'goal',
+      name: 'Goal Agent',
+      roleTitle: 'Tracks seller, team & company ARR',
+      triggerCadence: 'Daily 7:15 AM + Slack',
+      description: 'Computes live quota gap each morning and prioritizes Today’s queue by gap coverage.',
+      lastRunLabel: lastAgentRunLabel,
+      status: myGoal.gapArrK > 0 ? 'Action Ready' : 'Completed',
+      liveFinding: `Flagged $${myGoal.gapArrK.toLocaleString()}K seller gap (${myGoal.attainmentPct}% to goal); top 2 deals cover ${goals.gapCoveragePctByTopTwo}%.`,
+      targetTab: 'command',
+      targetActionLabel: 'Inspect Territory Gap',
+    },
+    {
+      id: 'signal',
+      name: 'Signal Agent',
+      roleTitle: 'Watches accounts & MEDDPICC gaps',
+      triggerCadence: 'Real-time SFDC & Notes',
+      description: 'Separates verified Economic Buyer/Metrics proof from noise and triggers early disqualification.',
+      lastRunLabel: lastAgentRunLabel,
+      status: pendingSignalsCount > 0 || disqualifyCount > 0 ? 'Action Ready' : 'Active',
+      liveFinding: `${pendingSignalsCount} high-value signal(s) awaiting HITL sync · ${disqualifyCount} early disqualification gate triggered.`,
+      targetTab: 'command',
+      targetActionLabel: 'Review Signal HITL',
+    },
+    {
+      id: 'strategy',
+      name: 'Strategy Agent',
+      roleTitle: 'Simulates paths & recommends commit',
+      triggerCadence: 'Pre-computed overnight',
+      description: 'Evaluates 3 What-If branches per account so reps commit high-leverage expansion paths in one click.',
+      lastRunLabel: lastAgentRunLabel,
+      status: topSim ? 'Action Ready' : 'Active',
+      liveFinding: topSim && topAccount
+        ? `Optimal path for ${topAccount.name}: ${topSim.lever} (+$${topSim.arrDelta}K, ${topSim.winRateBefore}%→${topSim.winRateAfter}% win).`
+        : 'All territory paths modeled.',
+      targetTab: 'command',
+      targetActionLabel: 'Open Strategy Paths',
+    },
+    {
+      id: 'execution',
+      name: 'Execution Agent',
+      roleTitle: 'Drafts brief, memo & redlines',
+      triggerCadence: 'Continuous HITL',
+      description: 'Prepares C-suite email replies, pilot ROI memos, and 2-degree intros ready for immediate dispatch.',
+      lastRunLabel: lastAgentRunLabel,
+      status: silentExecCount > 0 || pendingTodayCount > 0 ? 'Action Ready' : 'Completed',
+      liveFinding: `${pendingTodayCount} Today actions queued · ${silentExecCount} silent exec loop(s) drafted for dispatch.`,
+      targetTab: silentExecCount > 0 ? 'executive' : 'command',
+      targetActionLabel: silentExecCount > 0 ? 'Close Exec Loops' : 'View Queue',
+    },
+  ];
+}
+
+export function buildMorningSlackDigest(
+  repName: string,
+  goals: AscendGoalSummary,
+  todos: TodoItem[],
+  mandates: OrgMandateItem[]
+): SlackDigestPayload {
+  const my = goals.levels[0];
+  const team = goals.levels[1];
+  const company = goals.levels[2];
+
+  const topTodo =
+    [...todos]
+      .filter((t) => !t.completed)
+      .sort((a, b) => b.impactArr - a.impactArr)[0] ?? todos[0];
+
+  const activeMandate = mandates.find((m) => m.enforced) ?? mandates[0];
+
+  return {
+    channel: '#gtm-ascend-daily',
+    scheduledTimeLabel: 'Daily 7:30 AM PT',
+    headline: `Good morning ${repName} — ${goals.daysLeftInQuarter}d left in Q4. Here is your DB_ASCEND starting brief:`,
+    arrSummaryLines: [
+      {
+        label: 'My ARR',
+        value: `$${my.committedArrK.toLocaleString()}K / $${my.goalArrK.toLocaleString()}K (${my.attainmentPct}%) · Gap $${my.gapArrK.toLocaleString()}K`,
+      },
+      {
+        label: 'Team ARR',
+        value: `$${team.committedArrK.toLocaleString()}K / $${team.goalArrK.toLocaleString()}K (${team.attainmentPct}%)`,
+      },
+      {
+        label: 'Company ARR',
+        value: `$${company.committedArrK.toLocaleString()}K / $${company.goalArrK.toLocaleString()}K (${company.attainmentPct}%)`,
+      },
+    ],
+    topActionTitle: topTodo
+      ? topTodo.title
+      : 'Run Revenue Optimization simulation on top territory account',
+    topActionAccount: topTodo ? topTodo.accountName : 'Docusign',
+    topActionImpactK: topTodo ? topTodo.impactArr : 440,
+    gapToGoalK: my.gapArrK,
+    mandateReminder: activeMandate
+      ? `Mandate: ${activeMandate.title} — ${activeMandate.ruleSummary}`
+      : 'Standups open on DB_ASCEND live ARR scoreboard.',
+  };
+}
+
+export function computeOrgHabitScore(
+  agents: AscendAgentItem[],
+  mandates: OrgMandateItem[],
+  todos: TodoItem[],
+  plansBonus: number
+): {
+  enforcedCount: number;
+  totalMandates: number;
+  mandateComplianceAvg: number;
+  agentsReadyCount: number;
+  todayCompletionPct: number;
+  combinedHabitScore: number;
+} {
+  const enforced = mandates.filter((m) => m.enforced);
+  const enforcedCount = enforced.length;
+  const totalMandates = mandates.length;
+  const mandateComplianceAvg =
+    totalMandates > 0
+      ? Math.round(
+          mandates.reduce(
+            (sum, m) => sum + (m.enforced ? m.compliancePct : Math.round(m.compliancePct * 0.4)),
+            0
+          ) / totalMandates
+        )
+      : 0;
+
+  const todayTodos = todos.filter((t) => t.horizon === 'Today');
+  const todayDone = todayTodos.filter((t) => t.completed).length;
+  const todayCompletionPct =
+    todayTodos.length > 0 ? Math.round((todayDone / todayTodos.length) * 100) : 0;
+
+  const agentsReadyCount = agents.length;
+  const bonusBoost = Math.min(6, plansBonus * 2);
+  const combinedHabitScore = Math.min(
+    100,
+    Math.round(mandateComplianceAvg * 0.72 + todayCompletionPct * 0.22 + bonusBoost + 6)
+  );
+
+  return {
+    enforcedCount,
+    totalMandates,
+    mandateComplianceAvg,
+    agentsReadyCount,
+    todayCompletionPct,
+    combinedHabitScore,
+  };
+}
+

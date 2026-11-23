@@ -35,7 +35,7 @@ interface AccountStrategyPanelProps {
   onResolveSignalNote: (noteId: string, status: 'Approved' | 'Dismissed') => void;
 }
 
-type PanelSection = 'meddpicc' | 'whatif' | 'signals';
+type PanelSection = 'whatif' | 'meddpicc' | 'signals';
 
 export const AccountStrategyPanel: React.FC<AccountStrategyPanelProps> = ({
   account,
@@ -46,7 +46,7 @@ export const AccountStrategyPanel: React.FC<AccountStrategyPanelProps> = ({
   onAddSignalNote,
   onResolveSignalNote,
 }) => {
-  const [section, setSection] = useState<PanelSection>('meddpicc');
+  const [section, setSection] = useState<PanelSection>('whatif');
   const [whatIfViewMode, setWhatIfViewMode] = useState<'single' | 'branches'>(
     'single'
   );
@@ -178,8 +178,8 @@ export const AccountStrategyPanel: React.FC<AccountStrategyPanelProps> = ({
       >
         {(
           [
+            { id: 'whatif', label: 'Revenue Optimization' },
             { id: 'meddpicc', label: `MEDDPICC (${health.completionPct}%)` },
-            { id: 'whatif', label: 'Maximize Revenue' },
             { id: 'signals', label: `Signal HITL (${accountSignals.filter((s) => s.approvalStatus === 'Pending HITL').length})` },
           ] as const
         ).map((tab) => (

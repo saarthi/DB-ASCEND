@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import {
+  ASCEND_BENCHMARKS_BY_TERRITORY,
   DISCOVERED_EXEC_EMAIL_CHECKINS,
   INITIAL_ACCOUNTS,
   INITIAL_BRIDGES,
   INITIAL_EXEC_CHECKINS,
+  INITIAL_ORG_MANDATES,
   INITIAL_REP_SPEND,
   INITIAL_SIGNAL_NOTES,
   INITIAL_TODOS,
@@ -15,6 +17,8 @@ import {
   ExecutiveCheckIn,
   MaximizeRevenueResult,
   MeddpiccKey,
+  OrgMandateId,
+  OrgMandateItem,
   PillarStatus,
   RepSpendRecord,
   SignalNote,
@@ -23,6 +27,10 @@ import {
   WorkspaceTab,
 } from './types/gtm';
 import {
+  buildAscendAgents,
+  buildMorningSlackDigest,
+  computeAscendGoalProgress,
+  computeOrgHabitScore,
   computePortfolioImpact,
   rankAccountsByPriority,
   scanExecEmailForSilentLoops,
@@ -36,9 +44,11 @@ import { ActionQueueBar } from './components/ActionQueueBar';
 import { TwoDegreeImpactView } from './components/TwoDegreeImpactView';
 import { ExecutiveBriefsView } from './components/ExecutiveBriefsView';
 import { AdminSpendView } from './components/AdminSpendView';
+import { AscendDailyView } from './components/AscendDailyView';
+import { AscendAdoptionView } from './components/AscendAdoptionView';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('command');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('ascend');
   const [selectedTerritoryId, setSelectedTerritoryId] = useState<string>(
     TERRITORIES[0].id
   );
@@ -68,6 +78,10 @@ export default function App() {
   const [activeReasoningModelId, setActiveReasoningModelId] =
     useState<string>('mod-gemini-pro');
   const [plansBonus, setPlansBonus] = useState<number>(0);
+  const [mandates, setMandates] = useState<OrgMandateItem[]>(INITIAL_ORG_MANDATES);
+  const [slackAutoEnabled, setSlackAutoEnabled] = useState<boolean>(true);
+  const [lastSlackSentLabel, setLastSlackSentLabel] = useState<string>('Today · 7:30 AM PT');
+  const [lastAgentRunLabel, setLastAgentRunLabel] = useState<string>('7:15 AM PT');
   const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
 
   const selectedTerritory =
@@ -97,6 +111,52 @@ export default function App() {
   const portfolioMetrics = useMemo(
     () => computePortfolioImpact(territoryAccounts, plansBonus),
     [territoryAccounts, plansBonus]
+  );
+
+  const ascendBenchmark =
+    ASCEND_BENCHMARKS_BY_TERRITORY[selectedTerritory.id] ??
+    ASCEND_BENCHMARKS_BY_TERRITORY['terr-west'];
+
+  const ascendGoals = useMemo(
+    () =>
+      computeAscendGoalProgress(
+        repName,
+        selectedTerritory,
+        territoryAccounts,
+        todos,
+        ascendBenchmark
+      ),
+    [repName, selectedTerritory, territoryAccounts, todos, ascendBenchmark]
+  );
+
+  const ascendAgents = useMemo(
+    () =>
+      buildAscendAgents(
+        ascendGoals,
+        territoryAccounts,
+        signalNotes,
+        todos,
+        execCheckIns,
+        lastAgentRunLabel
+      ),
+    [
+      ascendGoals,
+      territoryAccounts,
+      signalNotes,
+      todos,
+      execCheckIns,
+      lastAgentRunLabel,
+    ]
+  );
+
+  const slackDigest = useMemo(
+    () => buildMorningSlackDigest(repName, ascendGoals, todos, mandates),
+    [repName, ascendGoals, todos, mandates]
+  );
+
+  const habitMetrics = useMemo(
+    () => computeOrgHabitScore(ascendAgents, mandates, todos, plansBonus),
+    [ascendAgents, mandates, todos, plansBonus]
   );
 
   const notify = (msg: string) => {
@@ -402,6 +462,57 @@ export default function App() {
     );
   };
 
+  const handleToggleMandate = (id: OrgMandateId) => {
+    setMandates((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, enforced: !m.enforced } : m))
+    );
+  };
+
+  const handleRunAgentCycle = () => {
+    setLastAgentRunLabel('Just now');
+    const topAccount = territoryAccounts[0];
+    if (topAccount) {
+      const sim = simulateRevenueMaximization(
+        topAccount,
+        'Multi-Year Use Case Stack'
+      );
+      setTodos((prev) => {
+        const existingIds = new Set(prev.map((t) => t.id));
+        const fresh = sim.generatedTodos.filter((t) => !existingIds.has(t.id));
+        return [...fresh, ...prev];
+      });
+    }
+    notify(
+      'DB_ASCEND ran all 4 AI agents (Goal, Signal, Strategy, Execution) and refreshed Today’s gap-closing queue.'
+    );
+  };
+
+  const handleSendSlackDigest = () => {
+    setLastSlackSentLabel('Just now');
+    notify(
+      `Sent DB_ASCEND morning ARR brief to ${slackDigest.channel} (My ARR ${ascendGoals.levels[0].attainmentPct}% · #1 Action: ${slackDigest.topActionAccount} +$${slackDigest.topActionImpactK}K).`
+    );
+  };
+
+  const handleNavigateFromAscend = (tab: WorkspaceTab, accountId?: string) => {
+    if (accountId) {
+      const found = accounts.find((a) => a.id === accountId);
+      if (found) {
+        setSelectedTerritoryId(found.territoryId);
+        setSelectedAccountId(found.id);
+      }
+    }
+    setActiveTab(tab);
+  };
+
+  const handleOptimizeRevenueFromAscend = () => {
+    const topAccount = territoryAccounts[0];
+    if (topAccount) {
+      setSelectedAccountId(topAccount.id);
+    }
+    setActiveTab('command');
+  };
+
   const pendingTodosCount = todos.filter((t) => !t.completed).length;
   const pendingExecHitlCount = execCheckIns.filter(
     (c) => c.hitlStatus === 'Pending HITL'
@@ -436,6 +547,20 @@ export default function App() {
               Dismiss
             </button>
           </div>
+        )}
+
+        {activeTab === 'ascend' && (
+          <AscendDailyView
+            repName={repName}
+            onRepNameChange={setRepName}
+            territories={TERRITORIES}
+            selectedTerritoryId={selectedTerritoryId}
+            onSelectTerritory={handleSelectTerritory}
+            goals={ascendGoals}
+            onSendSlackDigest={handleSendSlackDigest}
+            onOptimizeRevenue={handleOptimizeRevenueFromAscend}
+            onNavigateTab={handleNavigateFromAscend}
+          />
         )}
 
         {activeTab === 'command' && (
@@ -513,6 +638,24 @@ export default function App() {
             onNudgeRep={handleNudgeRepForExec}
             onApproveDispatch={handleApproveDispatchExec}
             onDismissCheckIn={handleDismissExec}
+          />
+        )}
+
+        {activeTab === 'adoption' && (
+          <AscendAdoptionView
+            agents={ascendAgents}
+            mandates={mandates}
+            todos={todos}
+            slackDigest={slackDigest}
+            slackAutoEnabled={slackAutoEnabled}
+            lastSlackSentLabel={lastSlackSentLabel}
+            lastAgentRunLabel={lastAgentRunLabel}
+            habitMetrics={habitMetrics}
+            onToggleSlackAuto={() => setSlackAutoEnabled((v) => !v)}
+            onSendSlackDigest={handleSendSlackDigest}
+            onRunAgentCycle={handleRunAgentCycle}
+            onToggleMandate={handleToggleMandate}
+            onNavigateTab={handleNavigateFromAscend}
           />
         )}
 
