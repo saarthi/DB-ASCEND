@@ -53,7 +53,7 @@ export function computeMeddpiccHealth(account: Account): MeddpiccHealthSummary {
         'Weak Case for Change and Weak Mgmt. Intent with unverified Economic Buyer. Disqualify early to protect rep capacity.';
     } else {
       disqualifyReason =
-        'Databook propensity below 2.0 threshold and core MEDDPICC pillars missing. Recommend automated nurture.';
+        'Sales GTM Agent propensity below 2.0 threshold and core MEDDPICC pillars missing. Recommend automated nurture.';
     }
   }
 
@@ -579,7 +579,7 @@ export function computeAscendGoalProgress(
     buildBar(
       'company',
       'Company ARR',
-      'Databook Global GTM',
+      'Sales GTM Agent Global',
       companyCommittedArrK,
       companyAiPathArrK,
       benchmark.companyGoalArrK,

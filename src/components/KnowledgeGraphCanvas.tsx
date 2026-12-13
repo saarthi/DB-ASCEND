@@ -83,7 +83,7 @@ export const KnowledgeGraphCanvas: React.FC<KnowledgeGraphCanvasProps> = ({
             Account & Decision-Maker Knowledge Graph
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Circle size reflects Databook propensity score · Click any account to inspect MEDDPICC & Maximize paths
+            Circle size reflects Sales GTM Agent propensity score · Click any account to inspect MEDDPICC & Maximize paths
           </p>
         </div>
 
@@ -301,7 +301,7 @@ export const KnowledgeGraphCanvas: React.FC<KnowledgeGraphCanvasProps> = ({
                     <button
                       key={acc.id}
                       type="button"
-                      aria-label={`Select account ${acc.name}, Databook score ${acc.databookScore.toFixed(1)}, projected $${acc.projectedArr}K`}
+                      aria-label={`Select account ${acc.name}, Sales GTM Agent score ${acc.databookScore.toFixed(1)}, projected $${acc.projectedArr}K`}
                       aria-pressed={isSelected}
                       onClick={() => {
                         onSelectAccount(acc.id);

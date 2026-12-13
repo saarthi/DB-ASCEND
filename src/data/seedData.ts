@@ -913,7 +913,7 @@ export const INITIAL_ORG_MANDATES: OrgMandateItem[] = [
   {
     id: 'one-scoreboard',
     title: 'One Scoreboard',
-    ruleSummary: 'My ARR, Team ARR, and Company ARR read from the same SFDC + Databook truth.',
+    ruleSummary: 'My ARR, Team ARR, and Company ARR read from the same SFDC + Sales GTM Agent truth.',
     cadence: 'Continuous Live Sync',
     owner: 'RevOps & CRO',
     compliancePct: 98,
