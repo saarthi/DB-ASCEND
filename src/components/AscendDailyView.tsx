@@ -42,7 +42,7 @@ export const AscendDailyView: React.FC<AscendDailyViewProps> = ({
         <div>
           <div className="flex items-center gap-2 text-xs font-medium text-blue-700">
             <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>DB_ASCEND · Daily Starting View</span>
+            <span>ASCEND · Daily Starting View</span>
             <span aria-hidden="true" className="text-slate-300">·</span>
             <span className="font-mono tabular-nums text-slate-600">
               {goals.daysLeftInQuarter}d left in Q4

@@ -76,7 +76,7 @@ export const AscendAdoptionView: React.FC<AscendAdoptionViewProps> = ({
             GTM AI Agents, Organizational Mandates & Slack Cadence
           </h1>
           <p className="text-xs text-slate-600 mt-1 max-w-2xl">
-            Two adoption pillars working together: autonomous AI agents running the daily prep loop alongside leadership mandates that make DB_ASCEND the operating habit.
+            Two adoption pillars working together: autonomous AI agents running the daily prep loop alongside leadership mandates that make ASCEND the operating habit.
           </p>
         </div>
 
@@ -282,7 +282,7 @@ export const AscendAdoptionView: React.FC<AscendAdoptionViewProps> = ({
           <div className="px-5 py-3 bg-[#0F172A] text-slate-100 text-xs flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2">
               <Target className="w-3.5 h-3.5 text-blue-400 shrink-0" aria-hidden="true" />
-              Engineers start the day vibing — GTM opens in DB_ASCEND to hit ARR goals.
+              Engineers start the day vibing — GTM opens in ASCEND to hit ARR goals.
             </span>
             <span className="font-mono text-[11px] text-blue-300 whitespace-nowrap shrink-0 inline-flex items-center gap-1">
               <Check className="w-3 h-3" aria-hidden="true" />
@@ -341,7 +341,7 @@ export const AscendAdoptionView: React.FC<AscendAdoptionViewProps> = ({
                 <div className="w-6 h-6 rounded-md bg-[#0F172A] text-white flex items-center justify-center shrink-0">
                   <Sparkles className="w-3.5 h-3.5 text-blue-400" aria-hidden="true" />
                 </div>
-                <span className="font-semibold text-slate-900">DB_ASCEND Bot</span>
+                <span className="font-semibold text-slate-900">ASCEND Bot</span>
                 <span className="text-[11px] font-mono text-slate-500">APP</span>
               </div>
               <span className="inline-flex items-center gap-0.5 text-[11px] font-mono text-slate-500 whitespace-nowrap">

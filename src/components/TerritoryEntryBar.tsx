@@ -93,7 +93,7 @@ export const TerritoryEntryBar: React.FC<TerritoryEntryBarProps> = ({
             </div>
             <div className="h-6 w-px bg-slate-200" aria-hidden="true" />
             <div>
-              <div className="text-[11px] text-slate-500">With Sales GTM Agent</div>
+              <div className="text-[11px] text-slate-500">With Sales Agent</div>
               <div className="flex items-center gap-1 mt-0.5">
                 <span className="font-mono tabular-nums text-xs font-semibold text-slate-900">
                   ${portfolioMetrics.withDatabookTotalArr.toLocaleString()}K

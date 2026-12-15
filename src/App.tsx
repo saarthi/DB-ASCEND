@@ -483,14 +483,14 @@ export default function App() {
       });
     }
     notify(
-      'DB_ASCEND ran all 4 AI agents (Goal, Signal, Strategy, Execution) and refreshed Today’s gap-closing queue.'
+      'ASCEND ran all 4 AI agents (Goal, Signal, Strategy, Execution) and refreshed Today’s gap-closing queue.'
     );
   };
 
   const handleSendSlackDigest = () => {
     setLastSlackSentLabel('Just now');
     notify(
-      `Sent DB_ASCEND morning ARR brief to ${slackDigest.channel} (My ARR ${ascendGoals.levels[0].attainmentPct}% · #1 Action: ${slackDigest.topActionAccount} +$${slackDigest.topActionImpactK}K).`
+      `Sent ASCEND morning ARR brief to ${slackDigest.channel} (My ARR ${ascendGoals.levels[0].attainmentPct}% · #1 Action: ${slackDigest.topActionAccount} +$${slackDigest.topActionImpactK}K).`
     );
   };
 

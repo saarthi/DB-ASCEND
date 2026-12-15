@@ -53,7 +53,7 @@ export function computeMeddpiccHealth(account: Account): MeddpiccHealthSummary {
         'Weak Case for Change and Weak Mgmt. Intent with unverified Economic Buyer. Disqualify early to protect rep capacity.';
     } else {
       disqualifyReason =
-        'Sales GTM Agent propensity below 2.0 threshold and core MEDDPICC pillars missing. Recommend automated nurture.';
+        'Sales Agent propensity below 2.0 threshold and core MEDDPICC pillars missing. Recommend automated nurture.';
     }
   }
 
@@ -579,7 +579,7 @@ export function computeAscendGoalProgress(
     buildBar(
       'company',
       'Company ARR',
-      'Sales GTM Agent Global',
+      'Sales Agent Global',
       companyCommittedArrK,
       companyAiPathArrK,
       benchmark.companyGoalArrK,
@@ -732,7 +732,7 @@ export function buildMorningSlackDigest(
   return {
     channel: '#gtm-ascend-daily',
     scheduledTimeLabel: 'Daily 7:30 AM PT',
-    headline: `Good morning ${repName} — ${goals.daysLeftInQuarter}d left in Q4. Here is your DB_ASCEND starting brief:`,
+    headline: `Good morning ${repName} — ${goals.daysLeftInQuarter}d left in Q4. Here is your ASCEND starting brief:`,
     arrSummaryLines: [
       {
         label: 'My ARR',
@@ -755,7 +755,7 @@ export function buildMorningSlackDigest(
     gapToGoalK: my.gapArrK,
     mandateReminder: activeMandate
       ? `Mandate: ${activeMandate.title} — ${activeMandate.ruleSummary}`
-      : 'Standups open on DB_ASCEND live ARR scoreboard.',
+      : 'Standups open on ASCEND live ARR scoreboard.',
   };
 }
 

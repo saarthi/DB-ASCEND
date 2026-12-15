@@ -38,7 +38,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   }> = [
     {
       id: 'ascend',
-      label: 'DB_ASCEND',
+      label: 'ASCEND',
       shortDesc: 'Goal & gap overview',
       icon: Target,
     },
@@ -88,8 +88,8 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shrink-0">
               <Sparkles className="w-4 h-4 text-white" aria-hidden="true" />
             </div>
-            <span className="font-display text-sm font-semibold tracking-tight text-white whitespace-nowrap">
-              Sales GTM Agent
+            <span className="font-display text-base font-semibold tracking-tight text-white whitespace-nowrap">
+              Sales Agent
             </span>
           </div>
           <span className="md:hidden text-xs text-slate-400 truncate max-w-[160px]">
@@ -97,7 +97,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
           </span>
         </div>
 
-        <nav className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-1 gap-1.5" role="tablist" aria-label="Sales GTM Agent modules">
+        <nav className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-1 gap-1.5" role="tablist" aria-label="Sales Agent modules">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
